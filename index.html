@@ -11,6 +11,25 @@
   <div id="kpis"></div>
 </header>
 <main>
+
+  <section id="fio">
+    <h2>Investigar territórios: como o painel trabalha</h2>
+    <div class="fio">
+      <div class="passo"><strong>1 · Detectar</strong><span>O ranking nacional aponta os 349 territórios federais com alertas e quantos hectares cada um teve. É a triagem: onde olhar primeiro.</span></div>
+      <div class="passo"><strong>2 · Investigar</strong><span>Cada território "sob a lupa" cruza cadastro (CAR), supressão recente (DETER) e trajetória de embeddings: o que mudou, onde e quando.</span></div>
+      <div class="passo"><strong>3 · Priorizar</strong><span>O cruzamento embargo × crédito mostra onde há dinheiro público vinculado a áreas embargadas. É o que transforma sinal em fila de investigação.</span></div>
+    </div>
+    <details class="guia">
+      <summary>Caso guia: ESEC Uruçuí-Una (PI), camada por camada</summary>
+      <ol>
+        <li><strong>Detectar:</strong> a unidade aparece no radar de alertas: 147,7 km² de supressão deduplicada entre ago/2024 e jul/2026 (DETER, INPE).</li>
+        <li><strong>Investigar (cadastro):</strong> 79 imóveis no CAR cobrem 97,3% da unidade de proteção integral; 22 deles criados em 2025-2026, depois de a disputa ser pública (SICAR).</li>
+        <li><strong>Investigar (trajetória):</strong> na amostra de embeddings, 41,4% das células do recorte analisado saíram do baseline entre 2017 e 2025.</li>
+        <li><strong>Priorizar (dinheiro):</strong> um dos CARs tem R$ 24,1 milhões de crédito rural público (FNE) vinculado (SICOR, Banco Central). É onde uma verificação de campo ou um pedido de informação começa.</li>
+      </ol>
+      <p class="nota">Todas as camadas são dados públicos; o painel só agrega e cruza.</p>
+    </details>
+  </section>
   <section id="mapa-sec">
     <h2>Mapa</h2>
     <div id="mapa" aria-label="Mapa das unidades sob a lupa"></div>
@@ -29,6 +48,7 @@
     </div>
     <table id="ranking"><thead><tr><th>#</th><th>Território</th><th>Categoria</th><th>Alertas</th><th>Área (ha)</th></tr></thead><tbody></tbody></table>
     <p id="ranking-aviso" class="nota"></p>
+    <div class="prov"><strong>Proveniência:</strong> MapBiomas Alerta (API pública), alertas jan/2025–nov/2026, área somada por território. <strong>O que dá para concluir:</strong> onde houve alerta oficial e quanto. <strong>O que NÃO significa:</strong> alerta não é prova de ilícito nem mede fogo; a área é do alerta, não do desmatamento confirmado.</div>
   </section>
 
   <section id="lupa-sec">
@@ -36,6 +56,7 @@
     <p>Oito territórios com análise aprofundada: cruzamento de CAR, crédito rural, supressão recente e drift de embeddings.</p>
     <div id="cards"></div>
     <article id="ficha" hidden></article>
+    <p class="nota prov"><strong>Proveniência:</strong> DETER (INPE), SICAR, SICOR (Banco Central) e Google AlphaEarth, 2017–2026 conforme a camada. Drift de embeddings é camada experimental medida em 7 áreas amostradas (método em teste/PLANETSIGNAL_TESTE.md). <strong>O que NÃO significa:</strong> drift é sinal estatístico de mudança, não prova de ilícito; vínculo de crédito não prova que o crédito financiou o imóvel.</p>
   </section>
 
   <section id="embargo-sec">
@@ -45,6 +66,7 @@
     <h3>Municípios com maior valor vinculado</h3>
     <table id="embargo-mun"><thead><tr><th>Município</th><th>UF</th><th>Embargos</th><th>Crédito vinculado</th></tr></thead><tbody></tbody></table>
     <p id="embargo-aviso" class="nota"></p>
+    <div class="prov"><strong>Proveniência:</strong> embargos públicos do Ibama × SICOR (Banco Central), contratos abertos na janela do embargo, regra por bioma (Amazônia desde 01/10/2021; Cerrado e demais desde 02/01/2024), tipo desmatamento, dados de 28/11/2026. <strong>O que dá para concluir:</strong> são operações vinculadas para investigar. <strong>O que NÃO significa:</strong> não é prova de irregularidade do banco ou do tomador; exceções do MCR não checadas; valor é parcela de crédito, não desembolso; não some com outras listas sem deduplicar.</div>
   </section>
 
   <section id="teste">

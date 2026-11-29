@@ -1,30 +1,64 @@
-# Planet Signal
+# Planet Signal — UCs e TIs sob pressão
 
-Inteligência sobre trajetórias territoriais, com embeddings de satélite e dados abertos. Projeto do Hack Brasil 2026, trilha Meio ambiente & economia verde. Time LuxVerso: Vinícius Buri e Jhoel Rands.
+Painel público que aponta quais unidades de conservação e terras indígenas do Brasil estão sob pressão agora, com dados abertos: ranking nacional de alertas, trajetória de embeddings de satélite e cruzamento de cadastro ambiental (CAR), crédito rural (SICOR) e embargos (Ibama).
 
-Demo ao vivo: https://viniburilux.github.io/planet-signal/
+**Demo:** https://viniburilux.github.io/planet-signal/ · **Trilha:** Meio ambiente & economia verde (Hack Brasil 2026) · **Licença:** MIT
 
-## Ideia
-O Planet Signal lê como um território muda ao longo dos anos. Usa os Satellite Embeddings do Google AlphaEarth (conjunto de dados público do Google, não é nosso) para medir mudança entre anos e cruza com dados abertos oficiais. As unidades de conservação (UCs) e terras indígenas (TIs) são a primeira aplicação.
+## O problema
+Existem dados públicos de desmatamento, cadastro, crédito e embargo, mas ninguém os cruza por território. Quem investiga (imprensa, MP, ONGs, gestores) precisa saber **onde olhar primeiro** e **por quê**.
 
-O projeto mostra onde há mudança e o que os dados abertos dizem sobre a área. Drift de embedding é um sinal estatístico de mudança, não prova de ilícito.
+## A proposta
+Um painel de triagem em três passos:
 
-## O que a demo mostra
-1. **Ranking nacional de alertas**: os 349 territórios federais (TIs, UCs de proteção integral e de uso sustentável) com alertas MapBiomas entre jan/2025 e nov/2026, ordenados por hectares alertados, com filtro por categoria e busca.
-2. **Sob a lupa**: 8 territórios com análise aprofundada. A ESEC Uruçuí-Una (PI) é o caso completo: 79 CARs privados sobre 97,3% da unidade, R$ 24,1 mi de crédito rural público vinculado e 147,7 km² de supressão deduplicada (DETER, ago/2024–jul/2026).
-3. **Embargo × crédito rural (BA, MA, MG)**: 119 embargos públicos do Ibama por desmatamento com contrato de crédito aberto na janela do embargo (regra por bioma), R$ 580 mi em parcelas vinculadas. Triagem, não prova de infração.
-4. **Drift de embeddings**: amostra de 7 áreas com o percentual de células com drift acima de 0,05 (2017–2025). No Jamanxim, o sinal aparece desde 2021; o alerta oficial do ponto só veio em out/2025.
+1. **Detectar** — ranking dos 349 territórios federais (UCs federais, TIs homologadas, quilombos) por área de alerta (MapBiomas Alerta).
+2. **Investigar** — fichas dos territórios com cruzamento CAR × DETER × SICOR × trajetória de embeddings (Google AlphaEarth, experimental).
+3. **Priorizar** — cruzamento embargo × crédito rural: onde há contratos abertos na janela do embargo (triagem, não prova de infração).
 
-## Como funciona
-- Site estático (HTML e JavaScript, mapa Leaflet com tiles abertos). Sem backend, sem login, sem tempo real.
-- Dados pré-computados em JSON em `data/`: ranking nacional, cards dos territórios, agregados embargo × crédito.
-- Fontes abertas: MapBiomas Alerta, DETER (INPE), limites de UCs e TIs (ICMBio, MMA, Funai), SICAR, SICOR (Banco Central), embargos do Ibama, Google AlphaEarth.
+## Arquitetura
 
-## Estado
-Painel funcional publicado em 29/11/2026. A pipeline de dados (privada) gera os JSONs; só saídas agregadas e sanitizadas sobem para este repositório: sem nomes de pessoa física, sem CPF, sem nomes de empresas.
+```mermaid
+flowchart LR
+    A[MapBiomas Alerta<br>API pública] --> P
+    B[DETER / INPE<br>TerraBrasilis WFS] --> P
+    C[SICAR<br>cadastro CAR] --> P
+    D[SICOR / Banco Central<br>crédito rural] --> P
+    E[Ibama<br>embargos públicos] --> P
+    F[Google Earth Engine<br>AlphaEarth embeddings] --> T[teste/<br>scripts EE]
+    P[pipeline/<br>agregação Python] --> J[data/*.json<br>agregados sanitizados]
+    T --> J
+    J --> S[index.html + app.js<br>site estático]
+    S --> G[GitHub Pages<br>demo pública]
+```
+
+Dados brutos (microdados SICOR, listas de embargos, shapefiles) ficam fora do repositório; aqui sobem só código e saídas agregadas, sem pessoa física, CPF ou empresa.
+
+## Fontes
+| Camada | Fonte | Período |
+|---|---|---|
+| Alertas por território | MapBiomas Alerta (API pública) | jan/2025–nov/2026 |
+| Supressão de vegetação | DETER / INPE | ago/2024–jul/2026 |
+| Cadastro ambiental | SICAR (CAR) | snapshot 2026 |
+| Crédito rural | SICOR / Banco Central | contratos em aberto |
+| Embargos | Ibama | 2021–2026 |
+| Embeddings (experimental) | GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL | 2017–2025 |
+
+## Como reproduzir
+1. `pip install pandas` (mais `geopandas`, `rasterio`, `owslib` para o módulo `motor/`).
+2. Baixe as fontes brutas das fontes oficiais acima (não incluídas neste repo).
+3. Rode `pipeline/build_site_data.py` para gerar `data/ranking_nacional.json` e `data/embargo_credito.json`.
+4. O cruzamento embargo × crédito por UF está em `pipeline/embargo_credito/` (`listas.py` orquestra).
+5. Os testes de drift de embeddings rodam no Earth Engine Code Editor: scripts em `teste/`.
+6. Sirva a pasta com qualquer servidor estático (`python -m http.server`) e abra `index.html`.
+
+## Dicionário dos JSONs
+- **`data/ranking_nacional.json`** — `rows[]`: `cat` (categoria), `nome`, `alertas` (nº de alertas), `area_ha` (área somada dos alertas, hectares). Fonte e data no campo `fonte`.
+- **`data/embargo_credito.json`** — `por_uf{UF}`: `embargos` (termos distintos), `contratos`, `valor` (R$, soma de parcelas, não desembolso), `embargos_vigentes`, `valor_vigentes`; `top_municipios[]`: `uf`, `municipio`, `embargos`, `valor`.
+- **`data/ucs.json`** — fichas dos 8 territórios "sob a lupa": campos de CAR, supressão, crédito e drift conforme a camada disponível.
 
 ## Limites
-O painel mostra áreas e valores agregados. Alertas de desmatamento não cobrem fogo. O módulo embargo × crédito não checou as exceções do MCR, e o valor é parcela de crédito, não desembolso comprovado.
+- Alerta não é prova de ilícito; drift de embeddings é sinal estatístico, experimental, medido só em 7 áreas amostradas.
+- O cruzamento embargo × crédito é triagem: não prova irregularidade de banco ou tomador; exceções do MCR não foram checadas; não some listas sem deduplicar por termo de embargo.
+- Sem imagens de satélite lado a lado nem polígonos dos alertas no painel (dados existem, não entraram no corte do hackathon).
 
-## Licença
-MIT (código). Os dados pertencem às fontes citadas.
+## Aplicações
+Triagem para reportagem investigativa, priorização de fiscalização e verificação de campo, monitoramento de risco ESG territorial e pesquisa (TAAI 2026, NeurIPS GlobalSouthAI).

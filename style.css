@@ -30,3 +30,11 @@ img{max-width:100%;border-radius:8px}
 a{color:#58a6ff}
 footer{padding:1.5rem 1rem 2.5rem;color:#9da7b3;font-size:.82rem;border-top:1px solid #30363d;margin-top:2rem}
 @media(max-width:640px){#mapa{height:280px}h1{font-size:1.5rem}table{font-size:.8rem}}
+.fio{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.7rem;margin:.8rem 0}
+.passo{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:.8rem}
+.passo strong{display:block;color:#58d6a0;margin-bottom:.3rem}
+.passo span{font-size:.85rem;color:#c9d1d9}
+.guia{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:.8rem 1rem;margin-top:.8rem}
+.guia summary{cursor:pointer;color:#58a6ff;font-weight:600}
+.guia li{margin:.4rem 0;font-size:.9rem}
+.prov{background:#101820;border-left:3px solid #2ea86f;border-radius:6px;padding:.6rem .9rem;font-size:.8rem;color:#9da7b3;margin-top:.8rem}
