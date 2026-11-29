@@ -48,7 +48,7 @@
     </div>
     <table id="ranking"><thead><tr><th>#</th><th>Território</th><th>Categoria</th><th>Alertas</th><th>Área (ha)</th></tr></thead><tbody></tbody></table>
     <p id="ranking-aviso" class="nota"></p>
-    <div class="prov"><strong>Proveniência:</strong> MapBiomas Alerta (API pública), alertas jan/2025–nov/2026, área somada por território. <strong>O que dá para concluir:</strong> onde houve alerta oficial e quanto. <strong>O que NÃO significa:</strong> alerta não é prova de ilícito nem mede fogo; a área é do alerta, não do desmatamento confirmado.</div>
+    <div class="prov">Fonte: MapBiomas Alerta (API pública), jan/2025–nov/2026, área somada por território. Alerta oficial, não prova de ilícito; a área é do alerta, não do desmate confirmado.</div>
   </section>
 
   <section id="lupa-sec">
@@ -56,7 +56,7 @@
     <p>Oito territórios com análise aprofundada: cruzamento de CAR, crédito rural, supressão recente e drift de embeddings.</p>
     <div id="cards"></div>
     <article id="ficha" hidden></article>
-    <p class="nota prov"><strong>Proveniência:</strong> DETER (INPE), SICAR, SICOR (Banco Central) e Google AlphaEarth, 2017–2026 conforme a camada. Drift de embeddings é camada experimental medida em 7 áreas amostradas (método em teste/PLANETSIGNAL_TESTE.md). <strong>O que NÃO significa:</strong> drift é sinal estatístico de mudança, não prova de ilícito; vínculo de crédito não prova que o crédito financiou o imóvel.</p>
+    <p class="nota prov">Fonte: DETER (INPE), SICAR, SICOR (Banco Central) e Google AlphaEarth, 2017–2026 conforme a camada. Drift de embeddings: camada experimental em 7 áreas amostradas; sinal estatístico, não prova de ilícito.</p>
   </section>
 
   <section id="embargo-sec">
@@ -66,12 +66,13 @@
     <h3>Municípios com maior valor vinculado</h3>
     <table id="embargo-mun"><thead><tr><th>Município</th><th>UF</th><th>Embargos</th><th>Crédito vinculado</th></tr></thead><tbody></tbody></table>
     <p id="embargo-aviso" class="nota"></p>
-    <div class="prov"><strong>Proveniência:</strong> embargos públicos do Ibama × SICOR (Banco Central), contratos abertos na janela do embargo, regra por bioma (Amazônia desde 01/10/2021; Cerrado e demais desde 02/01/2024), tipo desmatamento, dados de 28/11/2026. <strong>O que dá para concluir:</strong> são operações vinculadas para investigar. <strong>O que NÃO significa:</strong> não é prova de irregularidade do banco ou do tomador; exceções do MCR não checadas; valor é parcela de crédito, não desembolso; não some com outras listas sem deduplicar.</div>
+    <div class="prov">Fonte: embargos públicos do Ibama × SICOR (Banco Central), regra por bioma, dados de 28/11/2026. São operações vinculadas para investigar: não provam irregularidade de banco ou tomador; valor é parcela de crédito, não desembolso; não some listas sem deduplicar por termo.</div>
   </section>
 
   <section id="teste">
     <h2>O sinal aparece antes do alerta</h2>
-    <p>No Jamanxim, o sinal dos embeddings se descola do controle desde 2021, e o alerta oficial DETER do ponto só veio em out/2025.</p>
+    <p>No Jamanxim, os embeddings sinalizaram a mudança em 2021. O alerta oficial DETER do ponto só chegou em out/2025 — quatro anos depois.</p>
+    <p class="nota">Experimento técnico com método aberto (teste/PLANETSIGNAL_TESTE.md), não modelo de previsão.</p>
     <img src="img/planetsignal_trajetorias.png" alt="Trajetória de embeddings e NDVI por sítio, comparada ao controle" loading="lazy">
     <p class="nota">Detalhes e método em <a href="https://github.com/viniburilux/planet-signal/blob/main/teste/PLANETSIGNAL_TESTE.md">teste/PLANETSIGNAL_TESTE.md</a>.</p>
   </section>
