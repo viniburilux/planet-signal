@@ -100,16 +100,22 @@ Promise.all([
     const nome = document.getElementById('vivo-q').value.trim();
     if (!nome) return;
     out.hidden = false;
-    out.innerHTML = '<p class="nota">Consultando os serviços do INPE agora… (pode levar ~30s)</p>';
+    out.innerHTML = '<p class="nota">Consulta ao vivo iniciando… Se o serviço estiver hibernando (plano gratuito), a primeira resposta leva ~1 minuto.</p>';
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 90000);
     try {
-      const r = await fetch(`${API}/api/investigar?nome=${encodeURIComponent(nome)}`);
+      const r = await fetch(`${API}/api/investigar?nome=${encodeURIComponent(nome)}`, {signal: ctrl.signal});
       if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.status);
       renderVivo(await r.json());
     } catch (e) {
+      const frio = e.name === 'AbortError' || /Failed to fetch|NetworkError|Load failed/i.test(String(e));
       const u = ucsd.ucs.find(x => x.nome.toLowerCase() === nome.toLowerCase());
-      out.innerHTML = `<p class="nota">Consulta viva indisponível agora (${String(e).slice(0, 120)}). ${u ? 'Abrindo a ficha pré-computada abaixo.' : 'Os agregados de 28/11 continuam no ranking e nos módulos abaixo.'}</p>`;
+      const msg = frio
+        ? 'A consulta ao vivo ainda está acordando — o serviço gratuito hiberna sem uso. Aguarde alguns segundos e clique em Investigar de novo.'
+        : `Consulta viva indisponível agora (${String(e).slice(0, 120)}).`;
+      out.innerHTML = `<p class="nota">${msg} ${u ? 'A ficha pré-computada deste território segue abaixo.' : 'Os agregados de 28/11 continuam no ranking e nos módulos abaixo.'}</p>`;
       if (u) show(u);
-    }
+    } finally { clearTimeout(timer); }
   };
   document.getElementById('vivo-go').onclick = investigarVivo;
   document.getElementById('vivo-q').addEventListener('keydown', e => { if (e.key === 'Enter') investigarVivo(); });
