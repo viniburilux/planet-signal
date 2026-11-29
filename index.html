@@ -1,44 +1,83 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Planet Signal</title>
+<title>Planet Signal — UCs e TIs sob pressão</title>
+<meta name="description" content="Painel público de unidades de conservação e terras indígenas sob pressão: ranking nacional de alertas, drift de embeddings de satélite e cruzamento com CAR, crédito rural e embargos. Hack Brasil 2026.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="style.css"></head>
 <body>
-<header><h1>Planet Signal</h1><p>Inteligência sobre trajetórias territoriais com embeddings de satélite (Google AlphaEarth Satellite Embeddings) e dados abertos. Primeira aplicação: unidades de conservação e terras indígenas sob pressão. Hack Brasil 2026.</p></header>
+<header>
+  <h1>Planet Signal</h1>
+  <p class="sub">Inteligência sobre trajetórias territoriais com embeddings de satélite (Google AlphaEarth) e dados abertos. Primeira aplicação: unidades de conservação e terras indígenas sob pressão. Hack Brasil 2026, trilha Meio ambiente &amp; economia verde.</p>
+  <div id="kpis"></div>
+</header>
 <main>
-  <section id="mapa-sec"><div id="mapa" aria-label="Mapa das unidades"></div></section>
-  <section id="lista-sec">
-    <h2>Ranking</h2>
-    <table id="ranking"><thead><tr><th>#</th><th>Unidade</th><th>UF</th><th>Pressão</th></tr></thead><tbody></tbody></table>
-    <p id="aviso" class="nota"></p>
+  <section id="mapa-sec">
+    <h2>Mapa</h2>
+    <div id="mapa" aria-label="Mapa das unidades sob a lupa"></div>
+    <p class="nota">Marcadores: territórios com análise aprofundada. O ranking completo está na tabela abaixo.</p>
+  </section>
+
+  <section id="ranking-sec">
+    <h2>Ranking nacional de alertas (MapBiomas, jan/2025–nov/2026)</h2>
+    <p>Todos os territórios federais com alertas no período: terras indígenas, UCs de proteção integral e UCs de uso sustentável, ordenados por hectares alertados.</p>
+    <div id="filtros">
+      <button data-cat="" class="ativo">Todas</button>
+      <button data-cat="indigenous_land">Terras indígenas</button>
+      <button data-cat="federal_protected_area_integral_protection">UC proteção integral</button>
+      <button data-cat="federal_protected_area_sustainable_use">UC uso sustentável</button>
+      <input id="busca" type="search" placeholder="Buscar território…" aria-label="Buscar território">
+    </div>
+    <table id="ranking"><thead><tr><th>#</th><th>Território</th><th>Categoria</th><th>Alertas</th><th>Área (ha)</th></tr></thead><tbody></tbody></table>
+    <p id="ranking-aviso" class="nota"></p>
+  </section>
+
+  <section id="lupa-sec">
+    <h2>Sob a lupa</h2>
+    <p>Oito territórios com análise aprofundada: cruzamento de CAR, crédito rural, supressão recente e drift de embeddings.</p>
+    <div id="cards"></div>
     <article id="ficha" hidden></article>
   </section>
+
+  <section id="embargo-sec">
+    <h2>Embargo × crédito rural (BA, MA, MG)</h2>
+    <p>Embargos públicos do Ibama por desmatamento cruzados com contratos de crédito rural (SICOR/Banco Central) abertos na janela do embargo, pela regra do bioma. <strong>Triagem de dados, não prova de infração do banco ou do tomador.</strong></p>
+    <div id="embargo-uf"></div>
+    <h3>Municípios com maior valor vinculado</h3>
+    <table id="embargo-mun"><thead><tr><th>Município</th><th>UF</th><th>Embargos</th><th>Crédito vinculado</th></tr></thead><tbody></tbody></table>
+    <p id="embargo-aviso" class="nota"></p>
+  </section>
+
+  <section id="teste">
+    <h2>O sinal aparece antes do alerta</h2>
+    <p>No Jamanxim, o sinal dos embeddings se descola do controle desde 2021, e o alerta oficial DETER do ponto só veio em out/2025.</p>
+    <img src="img/planetsignal_trajetorias.png" alt="Trajetória de embeddings e NDVI por sítio, comparada ao controle" loading="lazy">
+    <p class="nota">Detalhes e método em <a href="https://github.com/viniburilux/planet-signal/blob/main/teste/PLANETSIGNAL_TESTE.md">teste/PLANETSIGNAL_TESTE.md</a>.</p>
+  </section>
+  <section id="mapa-celulas">
+    <h2>Mapa de células</h2>
+    <p>Parque Nacional do Jamanxim, 600 células: 40 (7%) com drift acima de 0,05 entre 2017 e 2025. 15 delas já aparecem até 2024, antes do alerta DETER de out/2025.</p>
+    <img src="img/planetsignal_grid_jamanxim.png" alt="Mapa de drift por célula no Jamanxim, 2017-2025 e 2017-2024" loading="lazy">
+    <p class="nota">Drift medido nos embeddings do Google AlphaEarth. Script e notas em <a href="https://github.com/viniburilux/planet-signal/tree/main/teste">teste/</a>.</p>
+  </section>
+  <section id="ranking-territorios">
+    <h2>Ranking de drift (amostra de 7 áreas)</h2>
+    <p>Sete áreas amostradas com recortes das bases oficiais (WDPA e Funai), ordenadas pelo percentual de células com drift de embedding acima de 0,05 entre 2017 e 2025: Gurupi (MA) 52,8%, Uruçuí-Una (PI, recorte analisado) 41,4%, Kayapó (PA) 24,4%, Alto Turiaçu (MA) 23,2%, Xingu (MT) 15,6%, Aripuanã (MT/RO) 8,6% e Jamanxim (PA) 7,0%. O mapa por célula mostra onde verificar primeiro.</p>
+    <img src="img/planetsignal_ranking.png" alt="Drift de embeddings 2017-2025 por célula em seis áreas amostradas" loading="lazy">
+    <p class="nota">Detalhes em <a href="https://github.com/viniburilux/planet-signal/blob/main/teste/PLANETSIGNAL_TESTE.md">teste/PLANETSIGNAL_TESTE.md</a>.</p>
+  </section>
+
+  <section id="metodologia">
+    <h2>Metodologia e limites</h2>
+    <ul>
+      <li><strong>Site estático, sem backend e sem login.</strong> Dados pré-computados em JSON a partir de fontes públicas.</li>
+      <li><strong>Fontes:</strong> MapBiomas Alerta (API pública), DETER (INPE), limites de UCs e TIs (ICMBio, MMA, Funai), SICAR, SICOR (Banco Central), Google AlphaEarth Satellite Embeddings, embargos públicos do Ibama.</li>
+      <li>O painel mostra áreas e valores agregados por território ou município. <strong>Não identifica pessoas nem empresas.</strong></li>
+      <li>Alertas de desmatamento não cobrem fogo. Drift de embedding é um sinal estatístico de mudança, não prova de ilícito.</li>
+      <li>Embargo × crédito é triagem: vínculo por mutuário não prova que o crédito financiou o imóvel embargado; exceções do MCR não checadas; valor é parcela de crédito, não desembolso comprovado.</li>
+    </ul>
+  </section>
 </main>
-<section id="teste">
-  <h2>Teste de trajetória: embeddings e NDVI</h2>
-  <p>No Jamanxim, o sinal dos embeddings aparece anos antes do alerta oficial: diverge do controle desde 2021, e o alerta DETER do ponto só veio em out/2025.</p>
-  <img src="img/planetsignal_trajetorias.png" alt="Trajetória de embeddings e NDVI por sítio, comparada ao controle" style="max-width:100%;border-radius:8px">
-  <p class="nota">Detalhes e método em <a href="https://github.com/viniburilux/planet-signal/blob/main/teste/PLANETSIGNAL_TESTE.md">teste/PLANETSIGNAL_TESTE.md</a>.</p>
-</section>
-<section id="mapa-celulas">
-  <h2>Mapa de células</h2>
-  <p>Parque Nacional do Jamanxim, 600 células: 40 (7%) com drift acima de 0,05 entre 2017 e 2025. 15 delas já aparecem até 2024, antes do alerta DETER de out/2025.</p>
-  <img src="img/planetsignal_grid_jamanxim.png" alt="Mapa de drift por célula no Jamanxim, 2017-2025 e 2017-2024" style="max-width:100%;border-radius:8px">
-  <p class="nota">Drift medido nos embeddings do Google AlphaEarth. Script e notas em <a href="https://github.com/viniburilux/planet-signal/tree/main/teste">teste/</a>.</p>
-</section>
-<section id="ranking-territorios">
-  <h2>Ranking de territórios</h2>
-  <p>Sete áreas amostradas com recortes das bases oficiais (WDPA e Funai), ordenadas pelo percentual de células com drift de embedding acima de 0,05 entre 2017 e 2025: Gurupi (MA) 52,8%, Uruçuí-Una (PI, recorte analisado) 41,4%, Kayapó (PA) 24,4%, Alto Turiaçu (MA) 23,2%, Xingu (MT) 15,6%, Aripuanã (MT/RO) 8,6% e Jamanxim (PA) 7,0%. O mapa por célula mostra onde verificar primeiro.</p>
-  <img src="img/planetsignal_ranking.png" alt="Drift de embeddings 2017-2025 por célula em seis áreas amostradas" style="max-width:100%;border-radius:8px">
-  <p class="nota">Detalhes em <a href="https://github.com/viniburilux/planet-signal/blob/main/teste/PLANETSIGNAL_TESTE.md">teste/PLANETSIGNAL_TESTE.md</a>.</p>
-</section>
-<section id="ranking-nacional">
-  <h2>Ranking nacional de alertas (MapBiomas Alerta, 2025-26)</h2>
-  <p>Hectares alertados por território entre jan/2025 e nov/2026. Entre as terras indígenas, Porquinhos dos Canela-Apãnjekra lidera com 4.455 ha, seguida de Kanela Memortumré (1.089 ha) e Kayapó (961 ha). Entre as unidades de conservação federais de proteção integral, o Refúgio de Vida Silvestre das Veredas do Oeste Baiano lidera (3.365 ha), seguido do Parque Nacional Mapinguari (902 ha). Entre as de uso sustentável, lideram a APA Serra da Ibiapaba, a APA da Chapada do Araripe e a APA do Tapajós (6.553, 6.288 e 3.453 ha). Cruzar esse ranking com o drift de embeddings mostra onde o sinal e o alerta se encontram.</p>
-  <img src="img/ranking_nacional_mapbiomas.png" alt="Ranking nacional de hectares alertados por território: terras indígenas, UCs federais de proteção integral e de uso sustentável" style="max-width:100%;border-radius:8px">
-  <p class="nota">Fonte: MapBiomas Alerta (API pública), alertas de jan/2025 a nov/2026, área somada por território.</p>
-</section>
-<footer>Embeddings: Google AlphaEarth (conjunto público do Google). Dados abertos: DETER (INPE), ICMBio, MMA, Funai, SICAR, SICOR. Alertas de desmatamento não cobrem fogo. O painel não identifica pessoas nem empresas. <a href="https://github.com/viniburilux/planet-signal">Código</a>.</footer>
+<footer>Planet Signal · time LuxVerso (Vinícius Buri e Jhoel Rands) · Hack Brasil 2026 · <a href="https://github.com/viniburilux/planet-signal">Código</a> · <a href="https://github.com/viniburilux/planet-signal/blob/main/LICENSE">Licença MIT</a></footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="app.js"></script>
 </body></html>
