@@ -30,6 +30,18 @@
       <p class="nota">Todas as camadas são dados públicos; o painel só agrega e cruza.</p>
     </details>
   </section>
+
+  <section id="vivo-sec">
+    <h2>Investigar ao vivo</h2>
+    <p>Escolha um território: a API consulta <strong>agora</strong> os serviços públicos do INPE (DETER e PRODES) e calcula os cruzamentos na hora, sobre a geometria oficial. Não é um número congelado para o hackathon: é o dado de hoje.</p>
+    <div class="vivo-form">
+      <input id="vivo-q" list="territorios" placeholder="Digite um território (UC ou TI)…" aria-label="Território para investigar">
+      <datalist id="territorios"></datalist>
+      <button id="vivo-go">Investigar</button>
+    </div>
+    <article id="vivo-out" hidden></article>
+    <p class="nota">DETER cobre Amazônia e Cerrado. CAR e crédito rural aparecem quando o território é um dos 8 casos aprofundados (pré-computados: o SICAR não tem consulta viva pública).</p>
+  </section>
   <section id="mapa-sec">
     <h2>Mapa</h2>
     <div id="mapa" aria-label="Mapa das unidades sob a lupa"></div>
@@ -102,5 +114,6 @@
 </main>
 <footer>Planet Signal · time LuxVerso (Vinícius Buri e Jhoel Rands) · Hack Brasil 2026 · <a href="https://github.com/viniburilux/planet-signal">Código</a> · <a href="https://github.com/viniburilux/planet-signal/blob/main/LICENSE">Licença MIT</a></footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js"></script>
+<script>window.PLANET_SIGNAL_API = window.PLANET_SIGNAL_API || "";</script>
+  <script src="app.js"></script>
 </body></html>

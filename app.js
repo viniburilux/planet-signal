@@ -75,4 +75,42 @@ Promise.all([
   document.querySelector('#embargo-mun tbody').innerHTML = emb.top_municipios.map(m =>
     `<tr><td>${m.municipio}</td><td>${m.uf}</td><td>${m.embargos}</td><td>${brl(m.valor)}</td></tr>`).join('');
   document.getElementById('embargo-aviso').textContent = emb.fonte;
+
+  // Investigar ao vivo (API; fallback para os JSONs quando a API não está no ar)
+  const dl = document.getElementById('territorios');
+  rank.rows.forEach(r => { const o = document.createElement('option'); o.value = r.nome; dl.appendChild(o); });
+  ucsd.ucs.forEach(u => { const o = document.createElement('option'); o.value = u.nome; dl.appendChild(o); });
+  const API = window.PLANET_SIGNAL_API || '';
+  const out = document.getElementById('vivo-out');
+  const renderVivo = d => {
+    const det = d.deter, pro = d.prodes;
+    const linhas = [
+      `<li><strong>DETER ao vivo (desde ${det.periodo_inicio}):</strong> ${det.alertas} alertas, ${num(det.area_ha)} ha${det.ultimo ? `, último em ${det.ultimo}` : ''}. Classes: ${Object.entries(det.classes).map(([c, n]) => `${c} (${n})`).join(', ') || '—'}${det.parcial ? ' · resultado parcial (volume alto)' : ''}</li>`,
+      `<li><strong>PRODES ao vivo (desde ${pro.desde_ano}):</strong> ${pro.poligonos} polígonos, ${num(pro.area_ha)} ha. Por ano: ${Object.entries(pro.por_ano).sort().map(([a, n]) => `${a}: ${n}`).join(' · ') || '—'}</li>`,
+      d.car ? `<li><strong>CAR/crédito (pré-computado):</strong> ${d.car.car_pct != null ? String(d.car.car_pct).replace('.', ',') + '% da área em ' + d.car.cars_n + ' CARs · ' : ''}${d.car.credito_rural != null ? brl(d.car.credito_rural) + ' de crédito vinculado · ' : ''}<em>${d.car.rotulo}</em></li>` : '',
+      ...d.notas.map(n => `<li class="nota">${n}</li>`)
+    ].filter(Boolean).join('');
+    out.innerHTML = `<h3>${d.consulta} <span class="badge">ao vivo</span></h3>
+      <p>${d.tipo} · geometria: ${d.fonte_geometria} · calculado em ${d.gerado_em.replace('T', ' ').slice(0, 19)} UTC</p>
+      <ul>${linhas}</ul>`;
+    out.hidden = false;
+    out.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+  };
+  const investigarVivo = async () => {
+    const nome = document.getElementById('vivo-q').value.trim();
+    if (!nome) return;
+    out.hidden = false;
+    out.innerHTML = '<p class="nota">Consultando os serviços do INPE agora… (pode levar ~30s)</p>';
+    try {
+      const r = await fetch(`${API}/api/investigar?nome=${encodeURIComponent(nome)}`);
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.status);
+      renderVivo(await r.json());
+    } catch (e) {
+      const u = ucsd.ucs.find(x => x.nome.toLowerCase() === nome.toLowerCase());
+      out.innerHTML = `<p class="nota">Consulta viva indisponível agora (${String(e).slice(0, 120)}). ${u ? 'Abrindo a ficha pré-computada abaixo.' : 'Os agregados de 28/11 continuam no ranking e nos módulos abaixo.'}</p>`;
+      if (u) show(u);
+    }
+  };
+  document.getElementById('vivo-go').onclick = investigarVivo;
+  document.getElementById('vivo-q').addEventListener('keydown', e => { if (e.key === 'Enter') investigarVivo(); });
 });

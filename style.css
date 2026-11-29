@@ -41,3 +41,8 @@ footer{padding:1.5rem 1rem 2.5rem;color:#9da7b3;font-size:.82rem;border-top:1px 
 @media (max-width:640px){
   table{display:block;overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
 }
+.vivo-form{display:flex;gap:.5rem;margin:.8rem 0}
+.vivo-form input{flex:1;background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:.6rem .8rem;color:#e6edf3}
+.vivo-form button{background:#2ea86f;border:0;border-radius:8px;padding:.6rem 1.2rem;color:#fff;font-weight:600;cursor:pointer}
+#vivo-out{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:1rem;margin-top:.6rem}
+.badge{background:#2ea86f;color:#fff;border-radius:6px;font-size:.7rem;padding:.15rem .5rem;vertical-align:middle}
