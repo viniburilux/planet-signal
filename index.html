@@ -104,7 +104,7 @@
   <section id="metodologia">
     <h2>Metodologia e limites</h2>
     <ul>
-      <li><strong>Site estático, sem backend e sem login.</strong> Dados pré-computados em JSON a partir de fontes públicas.</li>
+      <li><strong>Front estático + API FastAPI, sem login.</strong> A consulta "Investigar ao vivo" chama a API na hora (geometria oficial, DETER e PRODES do INPE). Ranking, fichas, CAR/crédito (SICAR/SICOR) e embeddings são pré-computados em JSON a partir de fontes públicas.</li>
       <li><strong>Fontes:</strong> MapBiomas Alerta (API pública), DETER (INPE), limites de UCs e TIs (ICMBio, MMA, Funai), SICAR, SICOR (Banco Central), Google AlphaEarth Satellite Embeddings, embargos públicos do Ibama.</li>
       <li>O painel mostra áreas e valores agregados por território ou município. <strong>Não identifica pessoas nem empresas.</strong></li>
       <li>Alertas de desmatamento não cobrem fogo. Drift de embedding é um sinal estatístico de mudança, não prova de ilícito.</li>
@@ -117,3 +117,4 @@
 <script>window.PLANET_SIGNAL_API = window.PLANET_SIGNAL_API || (location.hostname.endsWith("onrender.com") || location.hostname.endsWith("hf.space") ? "" : "https://planet-signal.onrender.com");</script>
   <script src="app.js"></script>
 </body></html>
+
