@@ -110,6 +110,8 @@ def achar_territorio(nome: str):
     biomas, em paralelo. O nome é casado no cliente (normalizado, sem acento),
     porque ILIKE do WFS é sensível a acento. Prefere casamento exato."""
     alvo = normaliza(nome)
+    # aceita nomes do painel com sigla ("ESEC Uruçuí-Una"): o nome oficial é "ESTAÇÃO ECOLÓGICA DE ..."
+    alvo_sem = re.sub(r"^(ESEC|PARNA|REBIO|FLONA|RESEX|APA|REVIS|MONA|ARIE) ", "", alvo)
     with ThreadPoolExecutor(max_workers=8) as ex:
         futs = [(ex.submit(_lista_nomes, ws, layer, attr), ws, layer, tipo, attr, prodes)
                 for ws, layer, tipo, attr, prodes in CAMADAS]
@@ -119,7 +121,7 @@ def achar_territorio(nome: str):
                 n = normaliza(valor)
                 if n == alvo:
                     exato = (ws, layer, tipo, attr, prodes, valor)
-                elif (alvo in n or n in alvo) and len(alvo) >= 8 and parcial is None:
+                elif (alvo_sem in n or n in alvo) and len(alvo_sem) >= 8 and parcial is None:
                     parcial = (ws, layer, tipo, attr, prodes, valor)
     achado = exato or parcial
     if not achado:
@@ -271,3 +273,4 @@ def investigar(nome: str = None, lat: float = None, lon: float = None,
            "ao_vivo": True}
     _cache[chave] = (time.time(), res)
     return res
+
